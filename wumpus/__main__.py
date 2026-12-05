@@ -32,7 +32,12 @@ def benchmark():
         f"{'Deaths':>6s} {'Retreats':>9s} {'Timeouts':>8s}",
         flush=True,
     )
-    for label, memory_factory in [("Lab 5 local", Memory), ("Z3", Z3Memory)]:
+    backends = [
+        ("Lab 5 local", Memory),
+        ("Z3 no count", lambda: Z3Memory(pit_count=None)),
+        ("Z3", Z3Memory),
+    ]
+    for label, memory_factory in backends:
         learned, action_rng = RuleValues(), Random(19)
         for layout in train:
             play(

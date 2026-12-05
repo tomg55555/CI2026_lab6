@@ -9,14 +9,16 @@ from .cave import CELLS, PIT_COUNT, START, neighbors, ray
 class Z3Memory(Memory):
     """Keep pose tracking from Lab 5, replacing local deductions with Z3."""
 
-    def __init__(self):
+    def __init__(self, pit_count=PIT_COUNT):
         super().__init__()
         self._solver = Solver()
         self._pits = {c: Bool(f"pit_{c[0]}_{c[1]}") for c in CELLS}
         # This is the original location, which does not change after a kill.
         self._wumpus = {c: Bool(f"wumpus_{c[0]}_{c[1]}") for c in CELLS}
+        # pit_count=None: the agent does not know how many pits the cave has.
+        if pit_count is not None:
+            self._solver.add(PbEq([(p, 1) for p in self._pits.values()], pit_count))
         self._solver.add(
-            PbEq([(p, 1) for p in self._pits.values()], PIT_COUNT),
             PbEq([(w, 1) for w in self._wumpus.values()], 1),
             Not(self._pits[START]),
             Not(self._wumpus[START]),
